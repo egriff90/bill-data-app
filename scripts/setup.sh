@@ -13,8 +13,8 @@ echo ""
 
 # Check for pnpm
 if ! command -v pnpm &> /dev/null; then
-    echo "pnpm is not installed. Installing via npm..."
-    npm install -g pnpm
+    echo "pnpm is not installed. Enabling the version pinned in package.json via corepack..."
+    corepack enable
 fi
 
 # Install dependencies

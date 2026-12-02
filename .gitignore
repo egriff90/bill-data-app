@@ -36,3 +36,8 @@ packages/backend/prisma/migrations/
 
 # Claude
 .claude/
+
+# TypeScript build artefacts (tsc -b in the frontend)
+*.tsbuildinfo
+packages/frontend/vite.config.js
+packages/frontend/vite.config.d.ts

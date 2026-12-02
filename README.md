@@ -4,16 +4,18 @@ A web application to query UK Parliament bill amendment data, using a local data
 
 ## Tech Stack
 
-- **Backend**: Node.js + TypeScript + Express + Prisma (SQLite)
+- **Backend**: Node.js 24 + TypeScript + Express + Prisma
 - **Frontend**: React + TypeScript + Vite + Tailwind CSS + Recharts
-- **Database**: SQLite (easily migratable to PostgreSQL)
+- **Database**: PostgreSQL
+- **Hosting**: Railway (Railpack builder): a web service (`railway.toml`) and an incremental-sync cron service (`railway.cron.toml`)
 
 ## Quick Start
 
 ### Prerequisites
 
-- Node.js 18+
-- pnpm (will be installed if not present)
+- Node.js 24
+- pnpm 10 (`corepack enable` picks up the version pinned in `package.json`)
+- PostgreSQL: `docker compose up -d` starts one locally; put its URL in `packages/backend/.env` (see `.env.example`)
 
 ### Setup
 
@@ -27,8 +29,8 @@ chmod +x scripts/setup.sh
 Or manually:
 
 ```bash
-# Install pnpm if needed
-npm install -g pnpm
+# Use the pinned pnpm
+corepack enable
 
 # Install dependencies
 pnpm install
@@ -76,7 +78,6 @@ billDataApp/
 │           ├── pages/       # Page components
 │           ├── components/  # Reusable components
 │           └── api/         # API client
-├── data/parliament.db   # SQLite database (created after sync)
 └── scripts/             # Setup scripts
 ```
 
@@ -146,6 +147,12 @@ pnpm sync
 # Or from the backend package
 pnpm --filter @bill-data-app/backend run sync
 ```
+
+## Dependencies and security
+
+- `pnpm-workspace.yaml` sets the supply-chain policy: only allowlisted packages may run install scripts, versions published in the last 3 days aren't installed, packages whose publishing trust drops are refused, and transitive dependencies must come from the registry. Exceptions there are listed with the reason and the date they were reviewed.
+- Dependabot opens weekly update PRs, and CI (`.github/workflows/ci.yml`) builds each one and audits production dependencies.
+- Run `pnpm audit` to check for known vulnerabilities locally.
 
 ## Data Sources
 
