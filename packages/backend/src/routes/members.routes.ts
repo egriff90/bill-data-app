@@ -1,6 +1,6 @@
 import { Router, type Router as RouterType } from 'express';
 import { prisma } from '../services/db';
-import { pagination, queryString } from './query';
+import { pagination, queryInt, queryString } from './query';
 
 const router: RouterType = Router();
 
@@ -42,9 +42,9 @@ router.get('/search', async (req, res) => {
 
 // GET /api/v1/members/:id - Get member details
 router.get('/:id', async (req, res) => {
+  const id = queryInt(req.params.id);
+  if (id === undefined) return res.status(404).json({ error: 'Member not found' });
   try {
-    const id = parseInt(req.params.id);
-
     const member = await prisma.member.findUnique({
       where: { id },
       include: {

@@ -93,9 +93,9 @@ router.get('/', async (req, res) => {
 
 // GET /api/v1/bills/:id - Get bill details
 router.get('/:id', async (req, res) => {
+  const id = queryInt(req.params.id);
+  if (id === undefined) return res.status(404).json({ error: 'Bill not found' });
   try {
-    const id = parseInt(req.params.id);
-
     const bill = await prisma.bill.findUnique({
       where: { id },
       include: {
@@ -130,9 +130,10 @@ router.get('/:id', async (req, res) => {
 
 // GET /api/v1/bills/:id/stages/:stageId/amendments - Get amendments for a stage
 router.get('/:id/stages/:stageId/amendments', async (req, res) => {
+  const billId = queryInt(req.params.id);
+  const stageId = queryInt(req.params.stageId);
+  if (billId === undefined || stageId === undefined) return res.status(404).json({ error: 'Stage not found' });
   try {
-    const billId = parseInt(req.params.id);
-    const stageId = parseInt(req.params.stageId);
     const { skip, take } = pagination(req.query);
 
     const [amendments, total] = await Promise.all([
@@ -159,7 +160,7 @@ router.get('/:id/stages/:stageId/amendments', async (req, res) => {
       prisma.amendment.count({ where: { billStageId: stageId } }),
     ]);
 
-    res.json({
+    return res.json({
       items: amendments.map(a => ({
         id: a.id,
         amendmentNumber: a.amendmentNumber,
@@ -185,7 +186,7 @@ router.get('/:id/stages/:stageId/amendments', async (req, res) => {
     });
   } catch (error) {
     console.error('Error fetching amendments:', error);
-    res.status(500).json({ error: 'Failed to fetch amendments' });
+    return res.status(500).json({ error: 'Failed to fetch amendments' });
   }
 });
 

@@ -11,9 +11,9 @@ const PORT = process.env.PORT || 3001;
 app.set('trust proxy', process.env.TRUST_PROXY ? Number(process.env.TRUST_PROXY) : 1);
 app.disable('x-powered-by');
 
-// Middleware
+// Middleware. There's deliberately no body parser: no route reads a request body, so bodies are
+// never parsed (or decompressed), whatever their content type.
 app.use(securityHeaders);
-app.use(express.json({ limit: '10kb' }));
 
 // API routes
 app.use('/api/v1', routes);

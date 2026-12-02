@@ -27,10 +27,18 @@ router.post('/run', rateLimit(60 * 60_000, 10), async (req, res) => {
   } else if (!keyMatches(apiKey, expectedKey)) {
     res.status(401).json({ error: 'Invalid or missing API key' });
   } else {
-    // Check if sync is already running
-    const runningSync = await prisma.syncLog.findFirst({
-      where: { status: 'running' },
-    });
+    // Check if sync is already running. Express 4 doesn't catch rejected promises, so a database
+    // error here must be handled or it becomes an unhandled rejection that takes the process down.
+    let runningSync;
+    try {
+      runningSync = await prisma.syncLog.findFirst({
+        where: { status: 'running' },
+      });
+    } catch (error) {
+      console.error('Error checking for a running sync:', error);
+      res.status(500).json({ error: 'Failed to check sync status' });
+      return;
+    }
 
     if (runningSync) {
       res.status(409).json({ error: 'A sync is already running', syncId: runningSync.id });
