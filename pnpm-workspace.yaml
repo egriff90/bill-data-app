@@ -1,2 +1,27 @@
 packages:
   - 'packages/*'
+
+# --- Supply-chain policy ---------------------------------------------------------------------------
+
+# Only these packages may run install scripts (Prisma downloads its engines; esbuild its binary).
+onlyBuiltDependencies:
+  - '@prisma/client'
+  - '@prisma/engines'
+  - esbuild
+  - prisma
+
+# Fail the install if any other dependency wants to run an install script, instead of silently
+# skipping it, so a new one gets reviewed before it's added above.
+strictDepBuilds: true
+
+# Don't install versions published in the last 3 days (in minutes). Hijacked releases are usually
+# spotted and pulled within hours. To take an urgent fix sooner, add the package to
+# minimumReleaseAgeExclude with a dated comment, and remove it once the version is old enough.
+minimumReleaseAge: 4320
+
+# Refuse a version that was published with weaker trust evidence (e.g. no provenance) than an
+# earlier version of the same package: a common sign of a stolen publish token.
+trustPolicy: no-downgrade
+
+# Transitive dependencies must come from the registry, not from git repos or tarball URLs.
+blockExoticSubdeps: true
