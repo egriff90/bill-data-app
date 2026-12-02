@@ -1,5 +1,4 @@
 import express from 'express';
-import cors from 'cors';
 import path from 'path';
 import routes from './routes';
 import { securityHeaders } from './middleware/security';
@@ -14,7 +13,6 @@ app.disable('x-powered-by');
 
 // Middleware
 app.use(securityHeaders);
-app.use(cors());
 app.use(express.json({ limit: '10kb' }));
 
 // API routes
