@@ -1,0 +1,21 @@
+version: 2
+updates:
+  - package-ecosystem: npm # covers the pnpm workspace and pnpm-lock.yaml
+    directory: /
+    schedule:
+      interval: weekly
+    # Matches minimumReleaseAge in pnpm-workspace.yaml: don't propose a version until it's 3 days old.
+    cooldown:
+      default-days: 3
+    groups:
+      # One PR for routine updates; each major version gets its own PR.
+      minor-and-patch:
+        update-types: [minor, patch]
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: github-actions # keeps the SHA-pinned actions in .github/workflows current
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 3
