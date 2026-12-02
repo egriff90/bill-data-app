@@ -1,8 +1,10 @@
 [build]
-builder = "nixpacks"
+builder = "RAILPACK"
 
 [deploy]
 startCommand = "cd packages/backend && NODE_ENV=production node dist/index.js"
+# Railway only switches traffic to a new deployment once this responds.
+healthcheckPath = "/health"
 
 [variables]
 NODE_ENV = "production"
