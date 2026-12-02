@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Routes, Route } from 'react-router';
 import { Layout } from './components/layout/Layout';
 import AmendmentsPage from './pages/Amendments';
 import AmendmentDetailPage from './pages/AmendmentDetail';

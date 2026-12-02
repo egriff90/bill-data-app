@@ -22,6 +22,20 @@ minimumReleaseAge: 4320
 # Refuse a version that was published with weaker trust evidence (e.g. no provenance) than an
 # earlier version of the same package: a common sign of a stolen publish token.
 trustPolicy: no-downgrade
+trustPolicyExclude:
+  # Each entry reviewed 2026-12-02: published by the package's long-standing maintainer, just
+  # without provenance, while neighbouring versions have it. Remove an entry once nothing needs it.
+  - chokidar@4.0.3   # Dec 2024, paulmillr; needed by Prisma 6 (via c12)
+  - semver@6.3.1     # Jul 2023, npm team's manual ReDoS-fix backport; needed by Babel (Vite React plugin)
 
 # Transitive dependencies must come from the registry, not from git repos or tarball URLs.
 blockExoticSubdeps: true
+
+# Patched versions for vulnerable transitive pins that upgrading the parent can't fix yet. Scope
+# each one to its parent, and remove it once the parent ships the fix itself.
+overrides:
+  # Prisma 6's CLI config loader pins both exactly (effect 3.21.0, deepmerge-ts 7.1.5). Neither
+  # sees request data, but patching keeps `pnpm audit` clean. Prisma 7's own config uses
+  # deepmerge-ts 8, so the same `deepmerge()` call works there.
+  '@prisma/config>effect': ^3.22.1        # GHSA-7589-6fvf-x4pw
+  '@prisma/config>deepmerge-ts': ^8.0.2   # GHSA-ggr8-5vv4-36mx

@@ -1,4 +1,4 @@
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router';
 import { useEffect, useState } from 'react';
 import { api, SyncStatus } from '../../api/client';
 
